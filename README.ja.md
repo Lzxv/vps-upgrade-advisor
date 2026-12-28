@@ -4,10 +4,13 @@
 
 **ローカル完結・完全暗号化のマルチ VPS Linux 点検・SSH 鍵強化・AI アップデート判断デスクトップアプリ**
 
+[![Website](https://img.shields.io/badge/Website-aivps.idu5.com-2563EB?style=flat)](https://aivps.idu5.com/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React + TypeScript](https://img.shields.io/badge/React-18%20%2B%20TS-61DAFB?logo=react&logoColor=black)](https://react.dev)
+
+[公式サイト](https://aivps.idu5.com/) · [最新版をダウンロード (v0.8.0)](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | **日本語**
 

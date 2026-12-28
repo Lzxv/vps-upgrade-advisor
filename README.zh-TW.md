@@ -4,10 +4,13 @@
 
 **本機優先、全鏈路加密的多 VPS 智慧巡檢、一鍵 SSH 金鑰加固與 AI 升級決策桌面工具**
 
+[![Website](https://img.shields.io/badge/Website-aivps.idu5.com-2563EB?style=flat)](https://aivps.idu5.com/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React + TypeScript](https://img.shields.io/badge/React-18%20%2B%20TS-61DAFB?logo=react&logoColor=black)](https://react.dev)
+
+[專案首頁](https://aivps.idu5.com/) · [下載最新版 (v0.8.0)](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | **繁體中文** | [日本語](./README.ja.md)
 
