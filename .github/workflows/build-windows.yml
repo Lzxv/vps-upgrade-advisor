@@ -52,10 +52,12 @@ jobs:
           Copy-Item "src-tauri/target/release/bundle/nsis/*.exe" "release-assets/"
           Copy-Item "src-tauri/target/release/bundle/msi/*.msi" "release-assets/"
           Copy-Item "src-tauri/target/release/vps-upgrade-advisor.exe" "release-assets/VPS-Upgrade-Advisor-portable-x64.exe"
-          Get-ChildItem "release-assets/*" -File | ForEach-Object {
-            $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
-            "$hash  $($_.Name)"
-          } | Out-File -Encoding ascii "release-assets/SHA256SUMS.txt"
+          $files = Get-ChildItem "release-assets" -File | Sort-Object Name
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 $f.FullName).Hash.ToLower()
+            "$hash  $($f.Name)"
+          }
+          $lines | Set-Content -Encoding ascii "release-assets/SHA256SUMS.txt"
           Get-ChildItem "release-assets"
           Get-Content "release-assets/SHA256SUMS.txt"
 
