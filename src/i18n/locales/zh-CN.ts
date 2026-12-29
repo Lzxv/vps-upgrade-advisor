@@ -2,7 +2,7 @@ export const zhCN = {
   // Brand & App Shell
   "app.title": "VPS 智能运维决策面板",
   "app.brandShort": "VPS 运维决策面板",
-  "app.subtitle": "Linux 多发行版 · v0.8.0",
+  "app.subtitle": "Linux 多发行版 · v0.8.1",
   "app.initLoading": "正在初始化本地安全环境...",
   "app.nav.overview": "服务器总览",
   "app.nav.audit": "执行与拦截审计",
@@ -260,6 +260,7 @@ export const zhCN = {
   "overview.toast.importAdded": "新增 {count} 台",
   "overview.toast.importRecovered": "就地恢复 {count} 台已有主机私钥",
   "overview.toast.importRestoredKeys": "共还原 {count} 份 SSH 私钥",
+  "overview.toast.importRestoredPasswords": "共还原 {count} 份 SSH 密码",
   "overview.toast.importDuplicates": "跳过已存在 {count} 台",
   "overview.toast.importInvalid": "格式无效 {count} 台",
   "overview.toast.importNeedsCreds":
@@ -273,7 +274,8 @@ export const zhCN = {
     "已用新私钥完成只读巡检，最新安全评分：{score} / 100",
   "overview.toast.reinspectNoScore": "已用新私钥完成只读巡检，体检状态已刷新",
   "overview.toast.exportBundledKeys": "已打包 {count} 份 SSH 私钥",
-  "overview.toast.exportNoKeys": "未含 SSH 私钥",
+  "overview.toast.exportBundledPasswords": "已打包 {count} 份 SSH 密码",
+  "overview.toast.exportNoKeys": "未含 SSH 凭据",
   "overview.toast.exportSuccessMissing":
     "已导出加密备份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本地私钥缺失，详见上方黄色提醒）",
   "overview.toast.exportSuccess":
@@ -296,7 +298,7 @@ export const zhCN = {
   "audit.exportMissing":
     "已导出加密备份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主机在本机找不到私钥文件，未能打入备份：{labels}",
   "audit.exportSuccess":
-    "已导出加密备份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含登录密码与 API Key）",
+    "已导出加密备份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含大模型 API Key）",
 
   // Settings Page
   "settings.title": "大模型与安全设置",
@@ -443,9 +445,10 @@ export const zhCN = {
   "backup.export.copyKey": "复制密钥",
   "backup.export.copyFailed": "复制到剪贴板失败，请手动选中上方密钥复制",
   "backup.export.errTooShort": "备份加密密钥/口令长度至少需要 6 位",
-  "backup.export.warnTitle": "内含已托管主机的 SSH 私钥，请务必妥善保存此备份密钥",
+  "backup.export.warnTitle":
+    "内含已托管主机的 SSH 私钥与登录密码，请务必妥善保存此备份密钥",
   "backup.export.warnDesc":
-    "本 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密，会自动打包本机已配置的 SSH 私钥（含私钥口令），换电脑导入即可自动还原免密连接；仍不含 SSH 登录密码与大模型 API Key。密钥不会写入文件，遗失无法找回，请勿泄露给他人。",
+    "本 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密，会自动打包本机已配置的 SSH 私钥（含私钥口令）以及密码登录主机的 SSH 密码，换电脑导入即可直接恢复连接；仍不含大模型 API Key。密钥不会写入文件，遗失无法找回，请勿泄露给他人。",
   "backup.export.submitting": "正在加密并保存...",
   "backup.export.submit": "选择位置并导出",
 
@@ -455,7 +458,7 @@ export const zhCN = {
   "backup.import.keyPlaceholder": "例如：VPS-XXXXX-XXXXX-XXXXX-XXXXX 或自定义密码",
   "backup.import.errEmpty": "请输入导出时生成的备份密钥或密码",
   "backup.import.note":
-    "解密全程在本地内存完成；导入将恢复服务器清单、资产台账、主机指纹，并自动把备份内附带的 SSH 私钥还原至本机受权限保护目录（以本机随机密钥重新加密写入 SQLite）。",
+    "解密全程在本地内存完成；导入将恢复服务器清单、资产台账、主机指纹，并自动还原备份内附带的 SSH 私钥与 SSH 登录密码（以本机随机密钥重新加密保存）。",
   "backup.import.submitting": "正在解密导入...",
   "backup.import.submit": "解密并导入",
 

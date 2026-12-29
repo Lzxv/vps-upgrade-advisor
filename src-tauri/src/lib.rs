@@ -196,6 +196,8 @@ pub struct ImportServerItem {
     #[serde(default)]
     pub private_key_passphrase: Option<String>,
     #[serde(default)]
+    pub ssh_password: Option<String>,
+    #[serde(default)]
     pub host_key_fingerprint: Option<String>,
     pub expires_at: Option<String>,
     pub monthly_price: Option<String>,
@@ -212,6 +214,8 @@ pub struct ImportResult {
     pub skipped: usize,
     pub needs_credentials: usize,
     pub restored_keys: usize,
+    #[serde(default)]
+    pub restored_passwords: usize,
     pub errors: Vec<String>,
 }
 
@@ -220,6 +224,8 @@ pub struct ExportBackupResult {
     pub saved_path: String,
     pub total_servers: usize,
     pub bundled_keys: usize,
+    #[serde(default)]
+    pub bundled_passwords: usize,
     pub missing_key_labels: Vec<String>,
 }
 
@@ -1280,6 +1286,7 @@ pub fn import_servers_into_db(
     let mut invalid = 0usize;
     let mut needs_credentials = 0usize;
     let mut restored_keys = 0usize;
+    let mut restored_passwords = 0usize;
     let mut errors = Vec::new();
 
     for (idx, item) in items.into_iter().enumerate() {
@@ -1327,7 +1334,7 @@ pub fn import_servers_into_db(
 
         // Disaster-recovery path: when importing an authenticated encrypted `.vpsbak` backup
         // (`key_dir.is_some()`), if `(host, port)` already exists locally but is missing its
-        // private key file or is marked `needs_credentials`, automatically restore the bundled key in-place!
+        // private key file or is marked `needs_credentials`, automatically restore the bundled key or password in-place!
         if let Some(existing_srv) = existing_by_addr.get(&(host.clone(), port)).cloned() {
             let existing_missing_key = existing_srv.last_status == "needs_credentials"
                 || (existing_srv.auth_type == "private_key"
@@ -1422,6 +1429,40 @@ pub fn import_servers_into_db(
                         }
                     }
                 }
+            } else if existing_srv.last_status == "needs_credentials"
+                && auth_type == "password"
+                && key_dir.is_some()
+            {
+                if let (Some(c), Some(pw)) = (
+                    crypto,
+                    item.ssh_password.as_deref().filter(|s| !s.is_empty()),
+                ) {
+                    match c.set_secret(&existing_srv.credential_ref, pw) {
+                        Ok(()) => {
+                            let mut updated = existing_srv.clone();
+                            if updated.host_key_fingerprint.is_none() {
+                                if let Some(fp) = clean_optional_field(&item.host_key_fingerprint) {
+                                    if fp.starts_with("SHA256:") && fp.len() > 10 {
+                                        let _ = db.update_server_fingerprint(updated.id, &fp);
+                                        updated.host_key_fingerprint = Some(fp);
+                                    }
+                                }
+                            }
+                            let _ = db.update_server_status(updated.id, "unknown");
+                            updated.last_status = "unknown".to_string();
+                            existing_by_addr.insert((host.clone(), port), updated);
+                            restored_passwords += 1;
+                            recovered_existing += 1;
+                            continue;
+                        }
+                        Err(e) => {
+                            errors.push(format!(
+                                "「{}」的 SSH 密码恢复写入失败（{}），请手动编辑补充密码",
+                                existing_srv.label, e
+                            ));
+                        }
+                    }
+                }
             }
             duplicates += 1;
             continue;
@@ -1511,7 +1552,26 @@ pub fn import_servers_into_db(
             )
             .map_err(|e| e.to_string())?;
 
-        if let (Some(c), Some(pw)) = (crypto, restored_passphrase.as_deref()) {
+        let mut password_restored = false;
+        if auth_type == "password" && key_dir.is_some() {
+            if let (Some(c), Some(pw)) = (
+                crypto,
+                item.ssh_password.as_deref().filter(|s| !s.is_empty()),
+            ) {
+                match c.set_secret(&cred_ref, pw) {
+                    Ok(()) => {
+                        password_restored = true;
+                        restored_passwords += 1;
+                    }
+                    Err(e) => {
+                        errors.push(format!(
+                            "「{}」的 SSH 密码写入本地凭据库失败（{}），请手动编辑补充密码",
+                            label, e
+                        ));
+                    }
+                }
+            }
+        } else if let (Some(c), Some(pw)) = (crypto, restored_passphrase.as_deref()) {
             if let Err(e) = c.set_secret(&cred_ref, pw) {
                 errors.push(format!(
                     "「{}」的私钥口令写入本地凭据库失败（{}），请手动编辑补充口令",
@@ -1529,15 +1589,15 @@ pub fn import_servers_into_db(
             }
         }
 
-        // Password servers never carry passwords in backups; private-key servers whose key file
-        // is missing on this computer (or encrypted without a bundled passphrase) also need creds.
+        // Mark as `needs_credentials` when a password server had no bundled password
+        // (e.g. legacy CSV/JSON or pre-v0.8.1 backup) or a private-key server is missing its key/passphrase.
         let missing_local_key = auth_type == "private_key"
             && (key_needs_passphrase
                 || key_path
                     .as_deref()
                     .map(|p| !ssh_client::resolve_private_key_path(p).is_file())
                     .unwrap_or(true));
-        if auth_type == "password" || missing_local_key {
+        if (auth_type == "password" && !password_restored) || missing_local_key {
             let _ = db.update_server_status(inserted.id, "needs_credentials");
             inserted.last_status = "needs_credentials".to_string();
             needs_credentials += 1;
@@ -1555,6 +1615,7 @@ pub fn import_servers_into_db(
         skipped: duplicates + invalid,
         needs_credentials,
         restored_keys,
+        restored_passwords,
         errors,
     })
 }
@@ -1964,6 +2025,8 @@ pub struct ExportServerItem {
     pub public_key_pem: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub private_key_passphrase: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ssh_password: Option<String>,
     pub host_key_fingerprint: Option<String>,
     pub last_status: String,
     pub last_checked_at: Option<String>,
@@ -2170,7 +2233,16 @@ struct BuiltExportBundle {
     bundle: ExportBundle,
     total_servers: usize,
     bundled_keys: usize,
+    bundled_passwords: usize,
     missing_key_labels: Vec<String>,
+}
+
+pub struct ExportBackupPayload {
+    pub ciphertext: String,
+    pub total_servers: usize,
+    pub bundled_keys: usize,
+    pub bundled_passwords: usize,
+    pub missing_key_labels: Vec<String>,
 }
 
 fn build_export_bundle(
@@ -2187,13 +2259,14 @@ fn build_export_bundle(
         .collect();
 
     let mut bundled_keys = 0usize;
+    let mut bundled_passwords = 0usize;
     let mut missing_key_labels = Vec::new();
     let total_servers = servers_raw.len();
 
     let servers = servers_raw
         .iter()
         .map(|s| {
-            let (key_filename, key_pem, pub_pem, key_passphrase) =
+            let (key_filename, key_pem, pub_pem, key_passphrase, ssh_password) =
                 if s.auth_type == "private_key" {
                     let bundled = s
                         .private_key_path
@@ -2209,15 +2282,27 @@ fn build_export_bundle(
                     match bundled {
                         Some(b) => {
                             bundled_keys += 1;
-                            (Some(b.filename), Some(b.private_key_pem), b.public_key_pem, pass)
+                            (
+                                Some(b.filename),
+                                Some(b.private_key_pem),
+                                b.public_key_pem,
+                                pass,
+                                None,
+                            )
                         }
                         None => {
                             missing_key_labels.push(s.label.clone());
-                            (None, None, None, None)
+                            (None, None, None, None, None)
                         }
                     }
                 } else {
-                    (None, None, None, None)
+                    let pw = crypto
+                        .and_then(|c| c.get_secret(&s.credential_ref).ok().flatten())
+                        .filter(|p| !p.is_empty());
+                    if pw.is_some() {
+                        bundled_passwords += 1;
+                    }
+                    (None, None, None, None, pw)
                 };
 
             ExportServerItem {
@@ -2232,6 +2317,7 @@ fn build_export_bundle(
                 private_key_pem: key_pem,
                 public_key_pem: pub_pem,
                 private_key_passphrase: key_passphrase,
+                ssh_password,
                 host_key_fingerprint: s.host_key_fingerprint.clone(),
                 last_status: s.last_status.clone(),
                 last_checked_at: s.last_checked_at.clone(),
@@ -2269,13 +2355,14 @@ fn build_export_bundle(
         bundle: ExportBundle {
             exported_at: chrono::Utc::now().to_rfc3339(),
             app_version: env!("CARGO_PKG_VERSION").to_string(),
-            security_note: "本加密备份文件使用 Argon2id + AES-256-GCM 整包加密保护，包含已托管主机的 SSH 私钥（不含 SSH 登录密码与大模型 API Key），请务必妥善保管备份密钥！".to_string(),
+            security_note: "本加密备份文件使用 Argon2id + AES-256-GCM 整包加密保护，包含已托管主机的 SSH 私钥与 SSH 登录密码（不含大模型 API Key），请务必妥善保管备份密钥！".to_string(),
             servers,
             inspections,
             execution_logs,
         },
         total_servers,
         bundled_keys,
+        bundled_passwords,
         missing_key_labels,
     })
 }
@@ -2284,18 +2371,19 @@ pub fn export_encrypted_backup_with_stats(
     db: &Database,
     crypto: Option<&CryptoStore>,
     secret_key: &str,
-) -> Result<(String, usize, usize, Vec<String>), String> {
+) -> Result<ExportBackupPayload, String> {
     let built = build_export_bundle(db, crypto)?;
     let plaintext_json = zeroize::Zeroizing::new(
         serde_json::to_string_pretty(&built.bundle).map_err(|e| e.to_string())?,
     );
     let ciphertext = db_crypto::encrypt_backup_payload(&plaintext_json, secret_key)?;
-    Ok((
+    Ok(ExportBackupPayload {
         ciphertext,
-        built.total_servers,
-        built.bundled_keys,
-        built.missing_key_labels,
-    ))
+        total_servers: built.total_servers,
+        bundled_keys: built.bundled_keys,
+        bundled_passwords: built.bundled_passwords,
+        missing_key_labels: built.missing_key_labels,
+    })
 }
 
 pub fn export_encrypted_backup_string(
@@ -2303,7 +2391,7 @@ pub fn export_encrypted_backup_string(
     crypto: Option<&CryptoStore>,
     secret_key: &str,
 ) -> Result<String, String> {
-    export_encrypted_backup_with_stats(db, crypto, secret_key).map(|(ct, _, _, _)| ct)
+    export_encrypted_backup_with_stats(db, crypto, secret_key).map(|p| p.ciphertext)
 }
 
 pub fn import_encrypted_backup_into_db(
@@ -2342,7 +2430,7 @@ async fn export_encrypted_backup(
     state: State<'_, AppState>,
     secret_key: String,
 ) -> Result<Option<ExportBackupResult>, String> {
-    let (encrypted_content, total_servers, bundled_keys, missing_key_labels) = {
+    let payload = {
         let db = state.lock_db();
         let crypto = state.lock_crypto();
         export_encrypted_backup_with_stats(&db, Some(&crypto), &secret_key)?
@@ -2351,7 +2439,7 @@ async fn export_encrypted_backup(
     let default_filename = format!("vps-advisor-backup-{ts}.vpsbak");
     let saved = desktop_io::save_export_file_dialog(
         default_filename,
-        encrypted_content,
+        payload.ciphertext,
         "加密备份文件 (.vpsbak)".to_string(),
         vec!["vpsbak".to_string()],
     )
@@ -2359,9 +2447,10 @@ async fn export_encrypted_backup(
 
     Ok(saved.map(|saved_path| ExportBackupResult {
         saved_path,
-        total_servers,
-        bundled_keys,
-        missing_key_labels,
+        total_servers: payload.total_servers,
+        bundled_keys: payload.bundled_keys,
+        bundled_passwords: payload.bundled_passwords,
+        missing_key_labels: payload.missing_key_labels,
     }))
 }
 
@@ -2525,6 +2614,7 @@ mod tests {
                 private_key_pem: None,
                 public_key_pem: None,
                 private_key_passphrase: None,
+                ssh_password: None,
                 host_key_fingerprint: Some("SHA256:abcdef1234567890".into()),
                 expires_at: Some("2027/1/5".into()),
                 monthly_price: Some("$5/月".into()),
@@ -2543,6 +2633,7 @@ mod tests {
                 private_key_pem: None,
                 public_key_pem: None,
                 private_key_passphrase: None,
+                ssh_password: None,
                 host_key_fingerprint: None,
                 expires_at: None,
                 monthly_price: None,
@@ -2561,6 +2652,7 @@ mod tests {
                 private_key_pem: None,
                 public_key_pem: None,
                 private_key_passphrase: None,
+                ssh_password: None,
                 host_key_fingerprint: None,
                 expires_at: None,
                 monthly_price: None,
@@ -2579,6 +2671,7 @@ mod tests {
                 private_key_pem: None,
                 public_key_pem: None,
                 private_key_passphrase: None,
+                ssh_password: None,
                 host_key_fingerprint: None,
                 expires_at: None,
                 monthly_price: None,
@@ -2665,14 +2758,40 @@ mod tests {
             )
             .unwrap();
 
-        let backup_key = db_crypto::generate_random_backup_key();
-        let (encrypted_bak, total_servers, bundled_keys, missing_key_labels) =
-            export_encrypted_backup_with_stats(&db_source, Some(&crypto_a), &backup_key).unwrap();
-        assert_eq!(total_servers, 2);
-        assert_eq!(bundled_keys, 1);
-        assert_eq!(missing_key_labels, vec!["缺失私钥机".to_string()]);
+        // Server 3: password-authenticated server (must be bundled inside encrypted .vpsbak and restored on PC B)
+        crypto_a
+            .set_secret("server_cred_vps_03", "SuperSecretVpsPw!2026")
+            .unwrap();
+        let srv3 = db_source
+            .insert_server(
+                "新加坡密码机",
+                "VPS_03",
+                "203.0.113.101",
+                2222,
+                "root",
+                "password",
+                None,
+                "server_cred_vps_03",
+                None,
+                Some("$4/月"),
+                None,
+                Some("新加坡"),
+            )
+            .unwrap();
+        db_source
+            .update_server_fingerprint(srv3.id, "SHA256:verifiedfp3333")
+            .unwrap();
 
-        // Exported .vpsbak must NEVER expose plaintext host, port, username, label, private key PEM, or passphrase
+        let backup_key = db_crypto::generate_random_backup_key();
+        let exported =
+            export_encrypted_backup_with_stats(&db_source, Some(&crypto_a), &backup_key).unwrap();
+        let encrypted_bak = exported.ciphertext;
+        assert_eq!(exported.total_servers, 3);
+        assert_eq!(exported.bundled_keys, 1);
+        assert_eq!(exported.bundled_passwords, 1);
+        assert_eq!(exported.missing_key_labels, vec!["缺失私钥机".to_string()]);
+
+        // Exported .vpsbak must NEVER expose plaintext host, port, username, label, private key PEM, passphrase, or SSH password
         assert!(!encrypted_bak.contains("203.0.113.99"));
         assert!(!encrypted_bak.contains("22022"));
         assert!(!encrypted_bak.contains("ops_user"));
@@ -2680,6 +2799,7 @@ mod tests {
         assert!(!encrypted_bak.contains("SHA256:verifiedfp9999"));
         assert!(!encrypted_bak.contains("BEGIN OPENSSH PRIVATE KEY"));
         assert!(!encrypted_bak.contains("BackupKeyPass!9"));
+        assert!(!encrypted_bak.contains("SuperSecretVpsPw!2026"));
 
         // Import onto brand-new PC B with different DEK, different CryptoStore, and empty keys_b directory
         let db_target = Database::open_in_memory().unwrap();
@@ -2700,15 +2820,16 @@ mod tests {
             &backup_key,
         )
         .unwrap();
-        assert_eq!(res.imported, 2);
+        assert_eq!(res.imported, 3);
         assert_eq!(res.recovered_existing, 0);
         assert_eq!(res.duplicates, 0);
         assert_eq!(res.invalid, 0);
         assert_eq!(res.restored_keys, 1);
+        assert_eq!(res.restored_passwords, 1);
         assert_eq!(res.needs_credentials, 1);
 
         let restored = db_target.list_servers().unwrap();
-        assert_eq!(restored.len(), 2);
+        assert_eq!(restored.len(), 3);
 
         let r1 = restored.iter().find(|s| s.host == "203.0.113.99").unwrap();
         assert_eq!(r1.label, "生产日本机");
@@ -2732,11 +2853,23 @@ mod tests {
         let r2 = restored.iter().find(|s| s.host == "203.0.113.100").unwrap();
         assert_eq!(r2.last_status, "needs_credentials");
 
-        // Disaster recovery scenario: user accidentally deletes the local private key file on PC B,
-        // then re-imports the same encrypted .vpsbak backup. Existing (host, port) record must be
-        // repaired in-place instead of skipped as duplicate!
+        // Verify PC B restored the SSH password for Server 3 and did NOT mark it needs_credentials!
+        let r3 = restored.iter().find(|s| s.host == "203.0.113.101").unwrap();
+        assert_eq!(r3.auth_type, "password");
+        assert_ne!(r3.last_status, "needs_credentials");
+        assert_eq!(r3.host_key_fingerprint.as_deref(), Some("SHA256:verifiedfp3333"));
+        let restored_ssh_pw = crypto_b.get_secret(&r3.credential_ref).unwrap();
+        assert_eq!(restored_ssh_pw.as_deref(), Some("SuperSecretVpsPw!2026"));
+
+        // Disaster recovery scenario: user accidentally deletes the local private key file on PC B
+        // and clears the password server status back to needs_credentials, then re-imports the same .vpsbak.
         std::fs::remove_file(&restored_key_path).unwrap();
         assert!(!restored_key_path.exists());
+        crypto_b.delete_secret(&r3.credential_ref).unwrap();
+        db_target
+            .update_server_status(r3.id, "needs_credentials")
+            .unwrap();
+
         let res_recover = import_encrypted_backup_into_db(
             &db_target,
             Some(&crypto_b),
@@ -2746,8 +2879,9 @@ mod tests {
         )
         .unwrap();
         assert_eq!(res_recover.imported, 0);
-        assert_eq!(res_recover.recovered_existing, 1);
+        assert_eq!(res_recover.recovered_existing, 2);
         assert_eq!(res_recover.restored_keys, 1);
+        assert_eq!(res_recover.restored_passwords, 1);
         assert_eq!(res_recover.duplicates, 1);
 
         let after_recover = db_target.list_servers().unwrap();
@@ -2766,8 +2900,17 @@ mod tests {
             format!("SHA256:{}", loaded_again.clone_public_key().unwrap().fingerprint()),
             generated_key.fingerprint
         );
+        let r3_after = after_recover
+            .iter()
+            .find(|s| s.host == "203.0.113.101")
+            .unwrap();
+        assert_ne!(r3_after.last_status, "needs_credentials");
+        assert_eq!(
+            crypto_b.get_secret(&r3_after.credential_ref).unwrap().as_deref(),
+            Some("SuperSecretVpsPw!2026")
+        );
 
-        // Plaintext JSON/CSV import (crypto=None, key_dir=None) MUST refuse to write embedded private_key_pem
+        // Plaintext JSON/CSV import (crypto=None, key_dir=None) MUST refuse to write embedded private_key_pem or ssh_password
         let db_plain = Database::open_in_memory().unwrap();
         let key_pem_text = std::fs::read_to_string(&generated_key.private_key_path).unwrap();
         let plain_items = vec![ImportServerItem {
@@ -2781,6 +2924,7 @@ mod tests {
             private_key_pem: Some(key_pem_text),
             public_key_pem: None,
             private_key_passphrase: Some("BackupKeyPass!9".into()),
+            ssh_password: None,
             host_key_fingerprint: None,
             expires_at: None,
             monthly_price: None,

@@ -2,6 +2,12 @@
 
 All notable changes to **VPS Upgrade Advisor** are documented in this file.
 
+## [0.8.1] - 2026-12-29
+
+### Fixed
+- **Complete Windows Uninstall Data Cleanup**: Added NSIS `NSIS_HOOK_POSTUNINSTALL` hook (`src-tauri/nsis-hooks.nsh`) so selecting "Delete application data" during uninstall or reinstall now cleanly removes `%LOCALAPPDATA%\vps-upgrade-advisor` (SQLite DB + `vault.enc`), WebView2/Tauri data folders, `%USERPROFILE%\.ssh\vps-advisor` managed SSH keys, and `com.local.vps-upgrade-advisor` entries in Windows Credential Manager (works across all Windows display languages; never runs on in-place `/UPDATE` upgrades).
+- **Encrypted Backup (`.vpsbak`) Now Includes SSH Login Passwords**: Password-authenticated servers now have their SSH passwords encrypted inside `.vpsbak` (Argon2id + AES-256-GCM) alongside SSH private keys and key passphrases, and automatically restored on import or in-place disaster recovery (still excluding LLM API keys; plaintext CSV/JSON imports continue to reject embedded credentials).
+
 ## [0.8.0] - 2026-12-28
 
 ### Added

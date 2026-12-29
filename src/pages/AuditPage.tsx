@@ -171,11 +171,24 @@ export const AuditPage: React.FC = () => {
         onClose={() => setExportModalOpen(false)}
         onExported={(res) => {
           const hasMissing = res.missing_key_labels.length > 0;
+          const credParts: string[] = [];
+          if (res.bundled_keys > 0) {
+            credParts.push(
+              t("overview.toast.exportBundledKeys", {
+                count: res.bundled_keys,
+              })
+            );
+          }
+          if ((res.bundled_passwords ?? 0) > 0) {
+            credParts.push(
+              t("overview.toast.exportBundledPasswords", {
+                count: res.bundled_passwords ?? 0,
+              })
+            );
+          }
           const keySummary =
-            res.bundled_keys > 0
-              ? t("overview.toast.exportBundledKeys", {
-                  count: res.bundled_keys,
-                })
+            credParts.length > 0
+              ? credParts.join(" / ")
               : t("overview.toast.exportNoKeys");
           setExportFeedback({
             type: hasMissing ? "warning" : "success",

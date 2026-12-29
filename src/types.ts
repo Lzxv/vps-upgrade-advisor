@@ -154,6 +154,7 @@ export interface ImportResult {
   skipped: number;
   needs_credentials: number;
   restored_keys?: number;
+  restored_passwords?: number;
   errors: string[];
 }
 
@@ -161,6 +162,7 @@ export interface ExportBackupResult {
   saved_path: string;
   total_servers: number;
   bundled_keys: number;
+  bundled_passwords?: number;
   missing_key_labels: string[];
 }
 

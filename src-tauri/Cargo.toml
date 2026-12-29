@@ -1,6 +1,6 @@
 [package]
 name = "vps-upgrade-advisor"
-version = "0.8.0"
+version = "0.8.1"
 description = "Local-first encrypted multi-VPS Linux inspection, SSH hardening, and AI upgrade advisor"
 authors = ["VPS Upgrade Advisor Contributors"]
 license = "GPL-3.0-only"

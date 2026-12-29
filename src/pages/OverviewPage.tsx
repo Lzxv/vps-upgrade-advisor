@@ -474,6 +474,13 @@ export const OverviewPage: React.FC = () => {
         })
       );
     }
+    if ((res.restored_passwords ?? 0) > 0) {
+      parts.push(
+        t("overview.toast.importRestoredPasswords", {
+          count: res.restored_passwords ?? 0,
+        })
+      );
+    }
     if (res.duplicates > 0) {
       parts.push(
         t("overview.toast.importDuplicates", { count: res.duplicates })
@@ -1238,11 +1245,24 @@ export const OverviewPage: React.FC = () => {
         onClose={() => setExportModalOpen(false)}
         onExported={(res) => {
           setExportMissingKeys(res.missing_key_labels);
+          const credParts: string[] = [];
+          if (res.bundled_keys > 0) {
+            credParts.push(
+              t("overview.toast.exportBundledKeys", {
+                count: res.bundled_keys,
+              })
+            );
+          }
+          if ((res.bundled_passwords ?? 0) > 0) {
+            credParts.push(
+              t("overview.toast.exportBundledPasswords", {
+                count: res.bundled_passwords ?? 0,
+              })
+            );
+          }
           const keySummary =
-            res.bundled_keys > 0
-              ? t("overview.toast.exportBundledKeys", {
-                  count: res.bundled_keys,
-                })
+            credParts.length > 0
+              ? credParts.join(" / ")
               : t("overview.toast.exportNoKeys");
           if (res.missing_key_labels.length > 0) {
             showToast(

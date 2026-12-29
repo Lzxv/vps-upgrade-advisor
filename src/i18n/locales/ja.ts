@@ -4,7 +4,7 @@ export const ja: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS スマート運用・更新アドバイザー",
   "app.brandShort": "VPS 運用アドバイザー",
-  "app.subtitle": "Linux マルチディストロ対応 · v0.8.0",
+  "app.subtitle": "Linux マルチディストロ対応 · v0.8.1",
   "app.initLoading": "ローカルの安全な環境を初期化しています...",
   "app.nav.overview": "サーバー一覧",
   "app.nav.audit": "実行・ブロック監査ログ",
@@ -266,6 +266,7 @@ export const ja: Record<TranslationKey, string> = {
   "overview.toast.importAdded": "{count} 台を追加",
   "overview.toast.importRecovered": "既存ホスト {count} 台の秘密鍵を復元",
   "overview.toast.importRestoredKeys": "計 {count} 個の SSH 秘密鍵を復元",
+  "overview.toast.importRestoredPasswords": "計 {count} 件の SSH パスワードを復元",
   "overview.toast.importDuplicates": "重複 {count} 台をスキップ",
   "overview.toast.importInvalid": "無効 {count} 台",
   "overview.toast.importNeedsCreds":
@@ -280,7 +281,8 @@ export const ja: Record<TranslationKey, string> = {
   "overview.toast.reinspectNoScore":
     "新しい秘密鍵で読み取り点検を完了し、診断状態を更新しました",
   "overview.toast.exportBundledKeys": "SSH 秘密鍵 {count} 個を同梱",
-  "overview.toast.exportNoKeys": "SSH 秘密鍵なし",
+  "overview.toast.exportBundledPasswords": "SSH パスワード {count} 件を同梱",
+  "overview.toast.exportNoKeys": "SSH 認証情報なし",
   "overview.toast.exportSuccessMissing":
     "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・秘密鍵欠損 {missing} 台。上部の警告を確認）",
   "overview.toast.exportSuccess":
@@ -303,7 +305,7 @@ export const ja: Record<TranslationKey, string> = {
   "audit.exportMissing":
     "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}）。⚠️ 秘密鍵が見つからなかったホスト：{labels}",
   "audit.exportSuccess":
-    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・Argon2id + AES-256-GCM・パスワードと API Key は含みません）",
+    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・Argon2id + AES-256-GCM・AI API Key は含みません）",
 
   // Settings Page
   "settings.title": "AI・セキュリティ設定",
@@ -458,9 +460,9 @@ export const ja: Record<TranslationKey, string> = {
   "backup.export.errTooShort":
     "バックアップ暗号化鍵/パスフレーズは 6 文字以上必要です。",
   "backup.export.warnTitle":
-    "管理中の SSH 秘密鍵を含みます — このバックアップ鍵を厳重に保管してください",
+    "SSH 秘密鍵とログインパスワードを含みます — このバックアップ鍵を厳重に保管してください",
   "backup.export.warnDesc":
-    "この .vpsbak は Argon2id + AES-256-GCM で暗号化され、管理中の SSH 秘密鍵（パスフレーズ含む）も同梱されるため新しい PC へそのまま移行できます。SSH パスワードと AI API Key は含まれません。暗号化鍵はファイルに保存されないため紛失すると復元できません。",
+    "この .vpsbak は Argon2id + AES-256-GCM で暗号化され、管理中の SSH 秘密鍵（パスフレーズ含む）およびパスワード認証ホストの SSH パスワードも同梱されます。AI API Key は含まれません。暗号化鍵はファイルに保存されないため紛失すると復元できません。",
   "backup.export.submitting": "暗号化・保存中...",
   "backup.export.submit": "保存先を選択して出力",
 
@@ -471,7 +473,7 @@ export const ja: Record<TranslationKey, string> = {
     "例：VPS-XXXXX-XXXXX-XXXXX-XXXXX または任意パスワード",
   "backup.import.errEmpty": "バックアップ復号鍵またはパスワードを入力してください。",
   "backup.import.note":
-    "復号はすべてローカルメモリ内で完結します。サーバー一覧・資産メモ・ホスト指紋に加え、同梱された SSH 秘密鍵も権限保護ディレクトリへ自動復元されます。",
+    "復号はすべてローカルメモリ内で完結します。サーバー一覧・資産メモ・ホスト指紋に加え、同梱された SSH 秘密鍵と SSH ログインパスワードも自動復元されます。",
   "backup.import.submitting": "復号・インポート中...",
   "backup.import.submit": "復号してインポート",
 

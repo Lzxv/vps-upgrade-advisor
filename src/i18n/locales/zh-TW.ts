@@ -4,7 +4,7 @@ export const zhTW: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS 智慧維運決策面板",
   "app.brandShort": "VPS 維運決策面板",
-  "app.subtitle": "Linux 多發行版 · v0.8.0",
+  "app.subtitle": "Linux 多發行版 · v0.8.1",
   "app.initLoading": "正在初始化本機安全環境...",
   "app.nav.overview": "伺服器總覽",
   "app.nav.audit": "執行與攔截稽核",
@@ -262,6 +262,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "overview.toast.importAdded": "新增 {count} 台",
   "overview.toast.importRecovered": "就地復原 {count} 台已有主機私鑰",
   "overview.toast.importRestoredKeys": "共還原 {count} 份 SSH 私鑰",
+  "overview.toast.importRestoredPasswords": "共還原 {count} 份 SSH 密碼",
   "overview.toast.importDuplicates": "略過已存在 {count} 台",
   "overview.toast.importInvalid": "格式無效 {count} 台",
   "overview.toast.importNeedsCreds":
@@ -275,7 +276,8 @@ export const zhTW: Record<TranslationKey, string> = {
     "已用新私鑰完成唯讀巡檢，最新安全評分：{score} / 100",
   "overview.toast.reinspectNoScore": "已用新私鑰完成唯讀巡檢，健檢狀態已重新整理",
   "overview.toast.exportBundledKeys": "已打包 {count} 份 SSH 私鑰",
-  "overview.toast.exportNoKeys": "未含 SSH 私鑰",
+  "overview.toast.exportBundledPasswords": "已打包 {count} 份 SSH 密碼",
+  "overview.toast.exportNoKeys": "未含 SSH 憑證",
   "overview.toast.exportSuccessMissing":
     "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本機私鑰遺失，詳見上方黃色提醒）",
   "overview.toast.exportSuccess":
@@ -298,7 +300,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "audit.exportMissing":
     "已匯出加密備份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主機在本機找不到私鑰檔案，未能打包進備份：{labels}",
   "audit.exportSuccess":
-    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含登入密碼與 API Key）",
+    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含 AI API Key）",
 
   // Settings Page
   "settings.title": "AI 模型與安全設定",
@@ -445,9 +447,10 @@ export const zhTW: Record<TranslationKey, string> = {
   "backup.export.copyKey": "複製金鑰",
   "backup.export.copyFailed": "複製到剪貼簿失敗，請手動選取上方金鑰複製",
   "backup.export.errTooShort": "備份加密金鑰/口令長度至少需要 6 位",
-  "backup.export.warnTitle": "內含已託管主機的 SSH 私鑰，請務必妥善保存此備份金鑰",
+  "backup.export.warnTitle":
+    "內含已託管主機的 SSH 私鑰與登入密碼，請務必妥善保存此備份金鑰",
   "backup.export.warnDesc":
-    "本 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密，會自動打包本機已設定的 SSH 私鑰（含私鑰口令），換電腦匯入即可自動還原免密碼連線；仍不含 SSH 登入密碼與 AI API Key。金鑰不會寫入檔案，遺失無法找回，請勿洩漏給他人。",
+    "本 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密，會自動打包本機已設定的 SSH 私鑰（含私鑰口令）以及密碼登入主機的 SSH 密碼，換電腦匯入即可直接還原連線；仍不含 AI API Key。金鑰不會寫入檔案，遺失無法找回，請勿洩漏給他人。",
   "backup.export.submitting": "正在加密並儲存...",
   "backup.export.submit": "選擇位置並匯出",
 
@@ -457,7 +460,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "backup.import.keyPlaceholder": "例如：VPS-XXXXX-XXXXX-XXXXX-XXXXX 或自訂密碼",
   "backup.import.errEmpty": "請輸入匯出時產生的備份金鑰或密碼",
   "backup.import.note":
-    "解密全程在本機記憶體完成；匯入將復原伺服器清單、資產台帳、主機指紋，並自動把備份內附帶的 SSH 私鑰還原至本機受權限保護目錄（以本機隨機金鑰重新加密寫入 SQLite）。",
+    "解密全程在本機記憶體完成；匯入將復原伺服器清單、資產台帳、主機指紋，並自動還原備份內附帶的 SSH 私鑰與 SSH 登入密碼（以本機隨機金鑰重新加密儲存）。",
   "backup.import.submitting": "正在解密匯入...",
   "backup.import.submit": "解密並匯入",
 

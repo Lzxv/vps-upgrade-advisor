@@ -4,7 +4,7 @@ export const en: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS Upgrade Advisor",
   "app.brandShort": "VPS Upgrade Advisor",
-  "app.subtitle": "Multi-Distro Linux · v0.8.0",
+  "app.subtitle": "Multi-Distro Linux · v0.8.1",
   "app.initLoading": "Initializing local secure environment...",
   "app.nav.overview": "Server Overview",
   "app.nav.audit": "Audit & Guard Logs",
@@ -269,6 +269,7 @@ export const en: Record<TranslationKey, string> = {
   "overview.toast.importAdded": "{count} added",
   "overview.toast.importRecovered": "{count} existing host key(s) recovered",
   "overview.toast.importRestoredKeys": "{count} SSH key(s) restored",
+  "overview.toast.importRestoredPasswords": "{count} SSH password(s) restored",
   "overview.toast.importDuplicates": "{count} duplicate(s) skipped",
   "overview.toast.importInvalid": "{count} invalid",
   "overview.toast.importNeedsCreds":
@@ -283,7 +284,8 @@ export const en: Record<TranslationKey, string> = {
   "overview.toast.reinspectNoScore":
     "Re-inspected using new SSH key — baseline refreshed.",
   "overview.toast.exportBundledKeys": "{count} SSH private key(s) bundled",
-  "overview.toast.exportNoKeys": "no SSH keys bundled",
+  "overview.toast.exportBundledPasswords": "{count} SSH password(s) bundled",
+  "overview.toast.exportNoKeys": "no SSH credentials bundled",
   "overview.toast.exportSuccessMissing":
     "Exported encrypted backup to {path} ({total} hosts, {keySummary}, {missing} host key(s) missing — see warning above).",
   "overview.toast.exportSuccess":
@@ -306,7 +308,7 @@ export const en: Record<TranslationKey, string> = {
   "audit.exportMissing":
     "Exported encrypted backup to {path} ({total} hosts, {keySummary}). ⚠️ Missing local private key files for: {labels}",
   "audit.exportSuccess":
-    "Exported encrypted backup to {path} ({total} hosts, {keySummary}, Argon2id + AES-256-GCM; excludes SSH passwords & API keys).",
+    "Exported encrypted backup to {path} ({total} hosts, {keySummary}, Argon2id + AES-256-GCM; excludes LLM API keys).",
 
   // Settings Page
   "settings.title": "AI & Security Settings",
@@ -463,9 +465,9 @@ export const en: Record<TranslationKey, string> = {
   "backup.export.errTooShort":
     "Backup encryption key/passphrase must be at least 6 characters.",
   "backup.export.warnTitle":
-    "Includes managed SSH private keys — store this backup key securely!",
+    "Includes SSH private keys & login passwords — store this backup key securely!",
   "backup.export.warnDesc":
-    "This .vpsbak file is encrypted with Argon2id + AES-256-GCM and automatically bundles local SSH private keys (and key passphrases) for seamless migration to a new PC. SSH login passwords and LLM API keys are NOT included. The backup key is never written into the file and cannot be recovered if lost.",
+    "This .vpsbak file is encrypted with Argon2id + AES-256-GCM and automatically bundles local SSH private keys (with key passphrases) as well as SSH login passwords for password-auth hosts. LLM API keys are NOT included. The backup key is never written into the file and cannot be recovered if lost.",
   "backup.export.submitting": "Encrypting & saving...",
   "backup.export.submit": "Choose Location & Export",
 
@@ -476,7 +478,7 @@ export const en: Record<TranslationKey, string> = {
     "e.g. VPS-XXXXX-XXXXX-XXXXX-XXXXX or custom passphrase",
   "backup.import.errEmpty": "Please enter the backup key or passphrase.",
   "backup.import.note":
-    "Decryption happens entirely in local memory. Imports servers, asset memos, host fingerprints, and restores bundled SSH private keys into a permission-hardened local directory (re-encrypted in SQLite with your local key).",
+    "Decryption happens entirely in local memory. Imports servers, asset memos, host fingerprints, and restores bundled SSH private keys & SSH login passwords locally.",
   "backup.import.submitting": "Decrypting & importing...",
   "backup.import.submit": "Decrypt & Import",
 
