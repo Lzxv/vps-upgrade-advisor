@@ -10,7 +10,7 @@
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React + TypeScript](https://img.shields.io/badge/React-18%20%2B%20TS-61DAFB?logo=react&logoColor=black)](https://react.dev)
 
-[Official Website](https://aivps.idu5.com/) · [Download v0.8.0](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
+[Official Website](https://aivps.idu5.com/) · [Download v0.8.2](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
 
 **English** | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md)
 
@@ -31,7 +31,7 @@ Managing multiple Linux VPS servers shouldn't require memorizing complex shell c
   - Core SSH login info in SQLite (IP, port, username, auth type, private key path, host fingerprint) is encrypted at rest with a **256-bit random DEK (AES-256-GCM)** wrapped by your **master password (Argon2id)**.
   - SSH passwords, key passphrases, and LLM API keys are stored in the OS credential store (Windows Credential Manager / Linux Secret Service / macOS Keychain) or a zeroized local encrypted vault.
   - One-click **Lock Local Database** immediately wipes keys from RAM.
-- **Portable Encrypted Backups (`.vpsbak`)**: Export your entire server inventory, fingerprints, and managed SSH private keys into a single **Argon2id + AES-256-GCM** encrypted archive (excluding SSH passwords & LLM API keys) for seamless PC migration.
+- **Portable Encrypted Backups (`.vpsbak`)**: Export your entire server inventory, fingerprints, managed SSH private keys, and SSH login passwords into a single **Argon2id + AES-256-GCM** encrypted archive (excluding LLM API keys) for seamless PC migration.
 - **One-Click SSH Key Login Wizard + Live Verification Console**:
   - Auto-generates dedicated per-host **Ed25519** keys (or imports existing OpenSSH keys) and deploys public keys safely.
   - Built-in **publickey-only live verification terminal** lets you verify passwordless login before touching `sshd_config`.

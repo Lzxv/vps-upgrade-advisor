@@ -10,7 +10,7 @@
 [![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React + TypeScript](https://img.shields.io/badge/React-18%20%2B%20TS-61DAFB?logo=react&logoColor=black)](https://react.dev)
 
-[项目主页](https://aivps.idu5.com/) · [下载最新版 (v0.8.0)](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
+[项目主页](https://aivps.idu5.com/) · [下载最新版 (v0.8.2)](https://github.com/Lzxv/vps-upgrade-advisor/releases/latest)
 
 [English](./README.md) | **简体中文** | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md)
 
@@ -31,7 +31,7 @@
   - SQLite 中的核心 SSH 登录信息（IP、端口、用户名、认证方式、私钥路径、主机指纹）全程采用 **256 位随机密钥 (AES-256-GCM)** 密文落盘，并由您的**主密码 (Argon2id)** 封装保护。
   - SSH 密码、私钥口令与大模型 API Key 存入操作系统凭据管理器（Windows 凭据管理器 / Linux Secret Service / macOS Keychain）或零残留本地加密保险库。
   - 支持侧边栏一键**锁定本地数据库**，立即擦除内存密钥。
-- **整包加密备份与换机迁移 (`.vpsbak`)**：一键导出 **Argon2id + AES-256-GCM** 加密备份，自动打包已托管的 SSH 私钥（不含登录密码与 API Key），换电脑导入即可免密恢复。
+- **整包加密备份与换机迁移 (`.vpsbak`)**：一键导出 **Argon2id + AES-256-GCM** 加密备份，自动打包已托管的 SSH 私钥与 SSH 登录密码（不含大模型 API Key），换电脑导入即可无缝恢复。
 - **一键 SSH 密钥登录向导 + 独立实测验证窗口**：
   - 自动按主机生成独立 **Ed25519** 密钥（或复用已有 OpenSSH 私钥），先部署公钥并实测连通后再切换本地配置。
   - 内置**仅公钥认证 (`auth=publickey`) 独立 SSH 登录验证终端**，关闭密码登录前可亲眼实测命令并复制 PowerShell/CMD 测试指令。

@@ -2,6 +2,14 @@
 
 All notable changes to **VPS Upgrade Advisor** are documented in this file.
 
+## [0.8.2] - 2026-12-29
+
+### Fixed
+- **In-Place SSH Password Disaster Recovery**: Importing a `.vpsbak` backup now automatically recovers missing SSH passwords in-place even if the existing server record is still marked `online` or `auth_failed` (not only `needs_credentials`), and cleanly updates `auth_type` / clears stale `private_key_path` when switching an existing host back to password authentication.
+- **Zeroize Sensitive Backup Structs in Memory**: Implemented `Drop` with `zeroize::Zeroize` on `ImportServerItem` and `ExportServerItem` so decrypted `ssh_password`, `private_key_pem`, and `private_key_passphrase` are securely wiped from RAM immediately after export/import.
+- **Missing SSH Password Export Alerts**: Export now tracks `missing_password_labels` alongside `missing_key_labels` and warns the user in the UI banner & toast if any password-authenticated server had no stored password to bundle into `.vpsbak`.
+- **Docs & i18n Copy Sync**: Updated all 4 locale files (`zh-CN`, `en`, `zh-TW`, `ja`), `README*.md`, and `项目说明.md` to accurately reflect `.vpsbak` bundling both SSH private keys and SSH login passwords (excluding LLM API keys) and `v0.8.2` release links.
+
 ## [0.8.1] - 2026-12-29
 
 ### Fixed

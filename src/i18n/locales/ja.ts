@@ -4,7 +4,7 @@ export const ja: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS スマート運用・更新アドバイザー",
   "app.brandShort": "VPS 運用アドバイザー",
-  "app.subtitle": "Linux マルチディストロ対応 · v0.8.1",
+  "app.subtitle": "Linux マルチディストロ対応 · v0.8.2",
   "app.initLoading": "ローカルの安全な環境を初期化しています...",
   "app.nav.overview": "サーバー一覧",
   "app.nav.audit": "実行・ブロック監査ログ",
@@ -233,9 +233,9 @@ export const ja: Record<TranslationKey, string> = {
   "overview.card.inspect": "読み取り点検",
   "overview.card.viewAdvice": "AI 提案を見る",
   "overview.missingKeysTitle":
-    "⚠️ バックアップ注意：{count} 台のホストでローカル秘密鍵が見つからないか読み取れず、.vpsbak に含められませんでした",
+    "⚠️ バックアップ注意：{count} 台のホストでローカル秘密鍵または SSH パスワードが欠損・読み取り不可のため、.vpsbak に含められませんでした",
   "overview.missingKeysDesc":
-    "対象ホスト：{labels}。各カードの「編集」で秘密鍵パスを確認するか、旧バックアップから復元後に再出力してください。",
+    "対象ホスト：{labels}。各カードの「編集」で秘密鍵パスや SSH パスワードを確認・再入力するか、旧バックアップから復元後に再出力してください。",
   "overview.importErrorsTitle": "スキップされた無効レコード（全 {count} 件）：",
   "overview.importErrorsMore": "…ほか {count} 件を省略",
   "overview.toast.loadFailed": "サーバー一覧の取得に失敗：{error}",
@@ -264,7 +264,7 @@ export const ja: Record<TranslationKey, string> = {
   "overview.toast.deleted": "「{label}」を削除しました",
   "overview.toast.deleteFailed": "削除に失敗：{error}",
   "overview.toast.importAdded": "{count} 台を追加",
-  "overview.toast.importRecovered": "既存ホスト {count} 台の秘密鍵を復元",
+  "overview.toast.importRecovered": "既存ホスト {count} 台の認証情報を復元",
   "overview.toast.importRestoredKeys": "計 {count} 個の SSH 秘密鍵を復元",
   "overview.toast.importRestoredPasswords": "計 {count} 件の SSH パスワードを復元",
   "overview.toast.importDuplicates": "重複 {count} 台をスキップ",
@@ -284,7 +284,7 @@ export const ja: Record<TranslationKey, string> = {
   "overview.toast.exportBundledPasswords": "SSH パスワード {count} 件を同梱",
   "overview.toast.exportNoKeys": "SSH 認証情報なし",
   "overview.toast.exportSuccessMissing":
-    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・秘密鍵欠損 {missing} 台。上部の警告を確認）",
+    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・認証情報欠損 {missing} 台。上部の警告を確認）",
   "overview.toast.exportSuccess":
     "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・Argon2id + AES-256-GCM）。バックアップ鍵を大切に保管してください。",
 
@@ -303,7 +303,7 @@ export const ja: Record<TranslationKey, string> = {
   "audit.badgeExitCode": "終了コード {code}",
   "audit.badgeForceUnlocked": "高リスク · 手動強制解除で実行",
   "audit.exportMissing":
-    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}）。⚠️ 秘密鍵が見つからなかったホスト：{labels}",
+    "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}）。⚠️ 秘密鍵または SSH パスワードが見つからなかったホスト：{labels}",
   "audit.exportSuccess":
     "{path} に暗号化バックアップを保存しました（計 {total} 台・{keySummary}・Argon2id + AES-256-GCM・AI API Key は含みません）",
 
@@ -352,7 +352,7 @@ export const ja: Record<TranslationKey, string> = {
   "settings.sshKeysDirLabel": "管理 SSH 秘密鍵フォルダ（Ed25519）",
   "settings.btnOpenKeysDir": "鍵フォルダを開く",
   "settings.privacyRedline":
-    "プライバシー保護原則：SQLite 内の SSH 接続情報（IP・ポート・ユーザー名・認証方式・鍵パス・ホスト指紋）は常に暗号化保存され、.vpsbak は Argon2id + AES-256-GCM で管理秘密鍵ごと一括暗号化されます（SSH パスワードと AI API Key は除外）。すべての AI 送信データは実行時 DLP 検査を通過します。",
+    "プライバシー保護原則：SQLite 内の SSH 接続情報（IP・ポート・ユーザー名・認証方式・鍵パス・ホスト指紋）は常に暗号化保存され、.vpsbak は Argon2id + AES-256-GCM で管理秘密鍵と SSH ログインパスワードごと一括暗号化されます（AI API Key は除外）。すべての AI 送信データは実行時 DLP 検査を通過します。",
   "settings.changePwTitle": "ローカルDB マスターパスワード変更",
   "settings.changePwDesc":
     "256-bit ランダム鍵の封筒のみを新しいパスワードで再暗号化します（サーバーの再登録不要）。",
@@ -376,7 +376,7 @@ export const ja: Record<TranslationKey, string> = {
   "serverModal.descMissingKey":
     "ローカルに秘密鍵が見つかりません。鍵ファイルを選択するか、鍵同梱の .vpsbak を再インポートしてください。",
   "serverModal.descMissingPw":
-    "バックアップには SSH パスワードは含まれません。入力するとローカル暗号化保存して接続確認します。",
+    "ローカルに SSH パスワードがありません（CSV/JSON や旧版バックアップ由来など）。入力すると暗号化保存して接続確認します。",
   "serverModal.descEdit":
     "接続設定・認証情報・資産メモを編集します（パスワード空欄で維持）。",
   "serverModal.descAdd":

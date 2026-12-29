@@ -1244,7 +1244,11 @@ export const OverviewPage: React.FC = () => {
         open={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
         onExported={(res) => {
-          setExportMissingKeys(res.missing_key_labels);
+          const allMissing = [
+            ...res.missing_key_labels,
+            ...(res.missing_password_labels ?? []),
+          ];
+          setExportMissingKeys(allMissing);
           const credParts: string[] = [];
           if (res.bundled_keys > 0) {
             credParts.push(
@@ -1264,14 +1268,14 @@ export const OverviewPage: React.FC = () => {
             credParts.length > 0
               ? credParts.join(" / ")
               : t("overview.toast.exportNoKeys");
-          if (res.missing_key_labels.length > 0) {
+          if (allMissing.length > 0) {
             showToast(
               "info",
               t("overview.toast.exportSuccessMissing", {
                 path: res.saved_path,
                 total: res.total_servers,
                 keySummary,
-                missing: res.missing_key_labels.length,
+                missing: allMissing.length,
               })
             );
           } else {

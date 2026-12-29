@@ -4,7 +4,7 @@ export const zhTW: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS 智慧維運決策面板",
   "app.brandShort": "VPS 維運決策面板",
-  "app.subtitle": "Linux 多發行版 · v0.8.1",
+  "app.subtitle": "Linux 多發行版 · v0.8.2",
   "app.initLoading": "正在初始化本機安全環境...",
   "app.nav.overview": "伺服器總覽",
   "app.nav.audit": "執行與攔截稽核",
@@ -230,9 +230,9 @@ export const zhTW: Record<TranslationKey, string> = {
   "overview.card.inspect": "唯讀巡檢",
   "overview.card.viewAdvice": "查看建議",
   "overview.missingKeysTitle":
-    "⚠️ 備份匯出提醒：有 {count} 台私鑰主機的本機私鑰檔案遺失或無法讀取，未能打包進剛才的 .vpsbak 檔案",
+    "⚠️ 備份匯出提醒：有 {count} 台主機的本機私鑰檔案或 SSH 密碼遺失/無法讀取，未能打包進剛才的 .vpsbak 檔案",
   "overview.missingKeysDesc":
-    "涉及主機：{labels}。建議先點擊對應卡片「編輯」檢查私鑰路徑，或透過舊的加密備份復原私鑰後重新匯出。",
+    "涉及主機：{labels}。建議先點擊對應卡片「編輯」檢查私鑰路徑或重新輸入 SSH 密碼，或透過舊的加密備份復原憑證後再重新匯出。",
   "overview.importErrorsTitle": "匯入略過的無效紀錄明細（共 {count} 筆）：",
   "overview.importErrorsMore": "……其餘 {count} 筆已省略",
   "overview.toast.loadFailed": "讀取伺服器清單失敗：{error}",
@@ -260,7 +260,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "overview.toast.deleted": "已移除「{label}」",
   "overview.toast.deleteFailed": "刪除失敗：{error}",
   "overview.toast.importAdded": "新增 {count} 台",
-  "overview.toast.importRecovered": "就地復原 {count} 台已有主機私鑰",
+  "overview.toast.importRecovered": "就地復原 {count} 台已有主機憑證",
   "overview.toast.importRestoredKeys": "共還原 {count} 份 SSH 私鑰",
   "overview.toast.importRestoredPasswords": "共還原 {count} 份 SSH 密碼",
   "overview.toast.importDuplicates": "略過已存在 {count} 台",
@@ -279,7 +279,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "overview.toast.exportBundledPasswords": "已打包 {count} 份 SSH 密碼",
   "overview.toast.exportNoKeys": "未含 SSH 憑證",
   "overview.toast.exportSuccessMissing":
-    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本機私鑰遺失，詳見上方黃色提醒）",
+    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本機憑證遺失，詳見上方黃色提醒）",
   "overview.toast.exportSuccess":
     "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，請妥善保存備份金鑰）",
 
@@ -298,7 +298,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "audit.badgeExitCode": "結束碼 {code}",
   "audit.badgeForceUnlocked": "高危規則 · 人工強制解鎖執行",
   "audit.exportMissing":
-    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主機在本機找不到私鑰檔案，未能打包進備份：{labels}",
+    "已匯出加密備份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主機在本機缺少私鑰檔案或 SSH 密碼，未能打包進備份：{labels}",
   "audit.exportSuccess":
     "已匯出加密備份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含 AI API Key）",
 
@@ -347,7 +347,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "settings.sshKeysDirLabel": "本機 SSH 託管金鑰目錄（Ed25519 私鑰）",
   "settings.btnOpenKeysDir": "開啟金鑰目錄",
   "settings.privacyRedline":
-    "隱私與落盤紅線：SQLite 中的核心 SSH 登入資訊（IP、連接埠、使用者名稱、驗證方式、私鑰路徑、主機指紋）全程密文落盤；匯出 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密並自動打包已託管的 SSH 私鑰（不含 SSH 登入密碼與 AI API Key）；所有敏感欄位及原始日誌經執行期 DLP 驗證，絕不隨 AI 請求出網。",
+    "隱私與落盤紅線：SQLite 中的核心 SSH 登入資訊（IP、連接埠、使用者名稱、驗證方式、私鑰路徑、主機指紋）全程密文落盤；匯出 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密並自動打包已託管的 SSH 私鑰與 SSH 登入密碼（不含 AI API Key）；所有敏感欄位及原始日誌經執行期 DLP 驗證，絕不隨 AI 請求出網。",
   "settings.changePwTitle": "修改本機資料庫主密碼",
   "settings.changePwDesc":
     "僅使用新主密碼重新封裝 256 位元隨機金鑰信封，無需重建或重新匯入已有伺服器",
@@ -371,7 +371,7 @@ export const zhTW: Record<TranslationKey, string> = {
   "serverModal.descMissingKey":
     "本機找不到此主機的私鑰檔案，請選擇本機私鑰路徑（或重新匯入含私鑰的 .vpsbak 備份）",
   "serverModal.descMissingPw":
-    "備份檔案不含 SSH 登入密碼，補充後將立即加密儲存並探活",
+    "此主機缺少本機 SSH 登入密碼（如來自 CSV/JSON 或舊版備份），補充後將立即加密儲存並探活",
   "serverModal.descEdit": "修改連線參數、憑證或資產備忘（密碼留空則保持不變）",
   "serverModal.descAdd": "只需填寫 4 項必填資訊，密碼僅加密儲存在本機",
   "serverModal.bannerMissingKey":

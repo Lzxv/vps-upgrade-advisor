@@ -1,7 +1,7 @@
 {
   "name": "vps-upgrade-advisor",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.8.2",
   "license": "GPL-3.0-only",
   "description": "Local-first, encrypted multi-VPS Linux inspection, SSH key hardening, and AI upgrade decision desktop app (Tauri v2 + Rust + React).",
   "keywords": [

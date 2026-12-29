@@ -2,7 +2,7 @@ export const zhCN = {
   // Brand & App Shell
   "app.title": "VPS 智能运维决策面板",
   "app.brandShort": "VPS 运维决策面板",
-  "app.subtitle": "Linux 多发行版 · v0.8.1",
+  "app.subtitle": "Linux 多发行版 · v0.8.2",
   "app.initLoading": "正在初始化本地安全环境...",
   "app.nav.overview": "服务器总览",
   "app.nav.audit": "执行与拦截审计",
@@ -228,9 +228,9 @@ export const zhCN = {
   "overview.card.inspect": "只读巡检",
   "overview.card.viewAdvice": "查看建议",
   "overview.missingKeysTitle":
-    "⚠️ 备份导出提醒：有 {count} 台私钥主机的本地私钥文件丢失或无法读取，未能打入刚才的 .vpsbak 文件",
+    "⚠️ 备份导出提醒：有 {count} 台主机的本地私钥文件或 SSH 密码缺失/无法读取，未能打入刚才的 .vpsbak 文件",
   "overview.missingKeysDesc":
-    "涉及主机：{labels}。建议先点击对应卡片「编辑」检查私钥路径，或通过旧的加密备份恢复私钥后重新导出。",
+    "涉及主机：{labels}。建议先点击对应卡片「编辑」检查私钥路径或重新录入 SSH 密码，或通过旧的加密备份恢复凭据后再重新导出。",
   "overview.importErrorsTitle": "导入跳过的无效记录明细（共 {count} 条）：",
   "overview.importErrorsMore": "……其余 {count} 条已省略",
   "overview.toast.loadFailed": "读取服务器列表失败：{error}",
@@ -258,7 +258,7 @@ export const zhCN = {
   "overview.toast.deleted": "已移除「{label}」",
   "overview.toast.deleteFailed": "删除失败：{error}",
   "overview.toast.importAdded": "新增 {count} 台",
-  "overview.toast.importRecovered": "就地恢复 {count} 台已有主机私钥",
+  "overview.toast.importRecovered": "就地恢复 {count} 台已有主机凭据",
   "overview.toast.importRestoredKeys": "共还原 {count} 份 SSH 私钥",
   "overview.toast.importRestoredPasswords": "共还原 {count} 份 SSH 密码",
   "overview.toast.importDuplicates": "跳过已存在 {count} 台",
@@ -277,7 +277,7 @@ export const zhCN = {
   "overview.toast.exportBundledPasswords": "已打包 {count} 份 SSH 密码",
   "overview.toast.exportNoKeys": "未含 SSH 凭据",
   "overview.toast.exportSuccessMissing":
-    "已导出加密备份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本地私钥缺失，详见上方黄色提醒）",
+    "已导出加密备份至 {path}（共 {total} 台，{keySummary}，另有 {missing} 台本地凭据缺失，详见上方黄色提醒）",
   "overview.toast.exportSuccess":
     "已导出加密备份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，请妥善保存备份密钥）",
 
@@ -296,7 +296,7 @@ export const zhCN = {
   "audit.badgeExitCode": "退出码 {code}",
   "audit.badgeForceUnlocked": "高危规则 · 人工强制解锁执行",
   "audit.exportMissing":
-    "已导出加密备份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主机在本机找不到私钥文件，未能打入备份：{labels}",
+    "已导出加密备份至 {path}（共 {total} 台，{keySummary}）。⚠️ 注意：以下主机在本机缺少私钥文件或 SSH 密码，未能打入备份：{labels}",
   "audit.exportSuccess":
     "已导出加密备份至 {path}（共 {total} 台，{keySummary}，Argon2id + AES-256-GCM 整包加密，不含大模型 API Key）",
 
@@ -345,7 +345,7 @@ export const zhCN = {
   "settings.sshKeysDirLabel": "本地 SSH 托管密钥目录（Ed25519 私钥）",
   "settings.btnOpenKeysDir": "打开密钥目录",
   "settings.privacyRedline":
-    "隐私与落盘红线：SQLite 中的核心 SSH 登录信息（IP、端口、用户名、认证方式、私钥路径、主机指纹）全程密文落盘；导出 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密并自动打包已托管的 SSH 私钥（不含 SSH 登录密码与大模型 API Key）；所有敏感字段及原始日志经运行时 DLP 校验，绝不随大模型请求出网。",
+    "隐私与落盘红线：SQLite 中的核心 SSH 登录信息（IP、端口、用户名、认证方式、私钥路径、主机指纹）全程密文落盘；导出 .vpsbak 使用 Argon2id + AES-256-GCM 整包加密并自动打包已托管的 SSH 私钥与 SSH 登录密码（不含大模型 API Key）；所有敏感字段及原始日志经运行时 DLP 校验，绝不随大模型请求出网。",
   "settings.changePwTitle": "修改本地数据库主密码",
   "settings.changePwDesc":
     "仅使用新主密码重新封装 256 位随机密钥信封，无需重建或重新导入已有服务器",
@@ -369,7 +369,7 @@ export const zhCN = {
   "serverModal.descMissingKey":
     "本机未找到该主机的私钥文件，请选择本地私钥路径（或重新导入含私钥的 .vpsbak 备份）",
   "serverModal.descMissingPw":
-    "备份文件不含 SSH 登录密码，补充后将立即加密保存并探活",
+    "该主机缺少本地 SSH 登录密码（如来自 CSV/JSON 或旧版备份），补充后将立即加密保存并探活",
   "serverModal.descEdit": "修改连接参数、凭据或资产备忘（密码留空则保持不变）",
   "serverModal.descAdd": "只需填写 4 项必填信息，密码仅加密保存在本机",
   "serverModal.bannerMissingKey":

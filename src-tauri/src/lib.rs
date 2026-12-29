@@ -205,6 +205,21 @@ pub struct ImportServerItem {
     pub region_tag: Option<String>,
 }
 
+impl Drop for ImportServerItem {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        if let Some(ref mut s) = self.ssh_password {
+            s.zeroize();
+        }
+        if let Some(ref mut s) = self.private_key_pem {
+            s.zeroize();
+        }
+        if let Some(ref mut s) = self.private_key_passphrase {
+            s.zeroize();
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportResult {
     pub imported: usize,
@@ -227,6 +242,8 @@ pub struct ExportBackupResult {
     #[serde(default)]
     pub bundled_passwords: usize,
     pub missing_key_labels: Vec<String>,
+    #[serde(default)]
+    pub missing_password_labels: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1429,37 +1446,59 @@ pub fn import_servers_into_db(
                         }
                     }
                 }
-            } else if existing_srv.last_status == "needs_credentials"
-                && auth_type == "password"
-                && key_dir.is_some()
-            {
-                if let (Some(c), Some(pw)) = (
-                    crypto,
-                    item.ssh_password.as_deref().filter(|s| !s.is_empty()),
-                ) {
-                    match c.set_secret(&existing_srv.credential_ref, pw) {
-                        Ok(()) => {
-                            let mut updated = existing_srv.clone();
-                            if updated.host_key_fingerprint.is_none() {
-                                if let Some(fp) = clean_optional_field(&item.host_key_fingerprint) {
-                                    if fp.starts_with("SHA256:") && fp.len() > 10 {
-                                        let _ = db.update_server_fingerprint(updated.id, &fp);
-                                        updated.host_key_fingerprint = Some(fp);
+            } else if auth_type == "password" && key_dir.is_some() {
+                let existing_missing_password = existing_srv.last_status == "needs_credentials"
+                    || (existing_srv.auth_type == "password"
+                        && crypto
+                            .and_then(|c| c.get_secret(&existing_srv.credential_ref).ok().flatten())
+                            .map(|s| s.is_empty())
+                            .unwrap_or(true));
+                if existing_missing_password {
+                    if let (Some(c), Some(pw)) = (
+                        crypto,
+                        item.ssh_password.as_deref().filter(|s| !s.is_empty()),
+                    ) {
+                        // Update DB first (switches auth_type to "password" & clears stale key path if needed)
+                        if let Ok(mut updated) = db.update_server(
+                            existing_srv.id,
+                            &existing_srv.label,
+                            &existing_srv.host,
+                            existing_srv.port,
+                            &existing_srv.username,
+                            "password",
+                            None,
+                            false,
+                            existing_srv.expires_at.as_deref(),
+                            existing_srv.monthly_price.as_deref(),
+                            existing_srv.provider_url.as_deref(),
+                            existing_srv.region_tag.as_deref(),
+                        ) {
+                            match c.set_secret(&existing_srv.credential_ref, pw) {
+                                Ok(()) => {
+                                    if updated.host_key_fingerprint.is_none() {
+                                        if let Some(fp) =
+                                            clean_optional_field(&item.host_key_fingerprint)
+                                        {
+                                            if fp.starts_with("SHA256:") && fp.len() > 10 {
+                                                let _ = db.update_server_fingerprint(updated.id, &fp);
+                                                updated.host_key_fingerprint = Some(fp);
+                                            }
+                                        }
                                     }
+                                    let _ = db.update_server_status(updated.id, "unknown");
+                                    updated.last_status = "unknown".to_string();
+                                    existing_by_addr.insert((host.clone(), port), updated);
+                                    restored_passwords += 1;
+                                    recovered_existing += 1;
+                                    continue;
+                                }
+                                Err(e) => {
+                                    errors.push(format!(
+                                        "「{}」的 SSH 密码恢复写入失败（{}），请手动编辑补充密码",
+                                        existing_srv.label, e
+                                    ));
                                 }
                             }
-                            let _ = db.update_server_status(updated.id, "unknown");
-                            updated.last_status = "unknown".to_string();
-                            existing_by_addr.insert((host.clone(), port), updated);
-                            restored_passwords += 1;
-                            recovered_existing += 1;
-                            continue;
-                        }
-                        Err(e) => {
-                            errors.push(format!(
-                                "「{}」的 SSH 密码恢复写入失败（{}），请手动编辑补充密码",
-                                existing_srv.label, e
-                            ));
                         }
                     }
                 }
@@ -2037,6 +2076,21 @@ pub struct ExportServerItem {
     pub region_tag: Option<String>,
 }
 
+impl Drop for ExportServerItem {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        if let Some(ref mut s) = self.ssh_password {
+            s.zeroize();
+        }
+        if let Some(ref mut s) = self.private_key_pem {
+            s.zeroize();
+        }
+        if let Some(ref mut s) = self.private_key_passphrase {
+            s.zeroize();
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExportInspectionItem {
     pub id: i64,
@@ -2235,6 +2289,7 @@ struct BuiltExportBundle {
     bundled_keys: usize,
     bundled_passwords: usize,
     missing_key_labels: Vec<String>,
+    missing_password_labels: Vec<String>,
 }
 
 pub struct ExportBackupPayload {
@@ -2243,6 +2298,7 @@ pub struct ExportBackupPayload {
     pub bundled_keys: usize,
     pub bundled_passwords: usize,
     pub missing_key_labels: Vec<String>,
+    pub missing_password_labels: Vec<String>,
 }
 
 fn build_export_bundle(
@@ -2261,6 +2317,7 @@ fn build_export_bundle(
     let mut bundled_keys = 0usize;
     let mut bundled_passwords = 0usize;
     let mut missing_key_labels = Vec::new();
+    let mut missing_password_labels = Vec::new();
     let total_servers = servers_raw.len();
 
     let servers = servers_raw
@@ -2301,6 +2358,8 @@ fn build_export_bundle(
                         .filter(|p| !p.is_empty());
                     if pw.is_some() {
                         bundled_passwords += 1;
+                    } else {
+                        missing_password_labels.push(s.label.clone());
                     }
                     (None, None, None, None, pw)
                 };
@@ -2364,6 +2423,7 @@ fn build_export_bundle(
         bundled_keys,
         bundled_passwords,
         missing_key_labels,
+        missing_password_labels,
     })
 }
 
@@ -2383,6 +2443,7 @@ pub fn export_encrypted_backup_with_stats(
         bundled_keys: built.bundled_keys,
         bundled_passwords: built.bundled_passwords,
         missing_key_labels: built.missing_key_labels,
+        missing_password_labels: built.missing_password_labels,
     })
 }
 
@@ -2451,6 +2512,7 @@ async fn export_encrypted_backup(
         bundled_keys: payload.bundled_keys,
         bundled_passwords: payload.bundled_passwords,
         missing_key_labels: payload.missing_key_labels,
+        missing_password_labels: payload.missing_password_labels,
     }))
 }
 
@@ -2862,13 +2924,20 @@ mod tests {
         assert_eq!(restored_ssh_pw.as_deref(), Some("SuperSecretVpsPw!2026"));
 
         // Disaster recovery scenario: user accidentally deletes the local private key file on PC B
-        // and clears the password server status back to needs_credentials, then re-imports the same .vpsbak.
+        // and loses the password in OS credential store while status is still "online" (P1-1),
+        // then re-imports the same .vpsbak.
         std::fs::remove_file(&restored_key_path).unwrap();
         assert!(!restored_key_path.exists());
         crypto_b.delete_secret(&r3.credential_ref).unwrap();
-        db_target
-            .update_server_status(r3.id, "needs_credentials")
-            .unwrap();
+        db_target.update_server_status(r3.id, "online").unwrap();
+
+        // Also verify P2-2: exporting while r3 is missing its password reports it in missing_password_labels
+        let partial_export =
+            export_encrypted_backup_with_stats(&db_target, Some(&crypto_b), &backup_key).unwrap();
+        assert_eq!(
+            partial_export.missing_password_labels,
+            vec!["新加坡密码机".to_string()]
+        );
 
         let res_recover = import_encrypted_backup_into_db(
             &db_target,

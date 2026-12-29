@@ -170,7 +170,11 @@ export const AuditPage: React.FC = () => {
         open={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
         onExported={(res) => {
-          const hasMissing = res.missing_key_labels.length > 0;
+          const allMissing = [
+            ...res.missing_key_labels,
+            ...(res.missing_password_labels ?? []),
+          ];
+          const hasMissing = allMissing.length > 0;
           const credParts: string[] = [];
           if (res.bundled_keys > 0) {
             credParts.push(
@@ -197,7 +201,7 @@ export const AuditPage: React.FC = () => {
                   path: res.saved_path,
                   total: res.total_servers,
                   keySummary,
-                  labels: res.missing_key_labels.join(", "),
+                  labels: allMissing.join(", "),
                 })
               : t("audit.exportSuccess", {
                   path: res.saved_path,

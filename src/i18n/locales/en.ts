@@ -4,7 +4,7 @@ export const en: Record<TranslationKey, string> = {
   // Brand & App Shell
   "app.title": "VPS Upgrade Advisor",
   "app.brandShort": "VPS Upgrade Advisor",
-  "app.subtitle": "Multi-Distro Linux · v0.8.1",
+  "app.subtitle": "Multi-Distro Linux · v0.8.2",
   "app.initLoading": "Initializing local secure environment...",
   "app.nav.overview": "Server Overview",
   "app.nav.audit": "Audit & Guard Logs",
@@ -235,9 +235,9 @@ export const en: Record<TranslationKey, string> = {
   "overview.card.inspect": "Inspect",
   "overview.card.viewAdvice": "AI Advice",
   "overview.missingKeysTitle":
-    "⚠️ Backup warning: local private key files for {count} host(s) were missing or unreadable and excluded from the .vpsbak file",
+    "⚠️ Backup warning: local private keys or SSH passwords for {count} host(s) were missing or unreadable and excluded from the .vpsbak file",
   "overview.missingKeysDesc":
-    "Affected hosts: {labels}. Edit each host to check its key path or restore from an older backup before re-exporting.",
+    "Affected hosts: {labels}. Edit each host to check its key path or re-enter its SSH password, or restore credentials from an older backup before re-exporting.",
   "overview.importErrorsTitle": "Skipped invalid rows ({count}):",
   "overview.importErrorsMore": "...and {count} more omitted",
   "overview.toast.loadFailed": "Failed to load servers: {error}",
@@ -267,7 +267,7 @@ export const en: Record<TranslationKey, string> = {
   "overview.toast.deleted": "Removed '{label}'.",
   "overview.toast.deleteFailed": "Delete failed: {error}",
   "overview.toast.importAdded": "{count} added",
-  "overview.toast.importRecovered": "{count} existing host key(s) recovered",
+  "overview.toast.importRecovered": "{count} existing host credential(s) recovered",
   "overview.toast.importRestoredKeys": "{count} SSH key(s) restored",
   "overview.toast.importRestoredPasswords": "{count} SSH password(s) restored",
   "overview.toast.importDuplicates": "{count} duplicate(s) skipped",
@@ -287,7 +287,7 @@ export const en: Record<TranslationKey, string> = {
   "overview.toast.exportBundledPasswords": "{count} SSH password(s) bundled",
   "overview.toast.exportNoKeys": "no SSH credentials bundled",
   "overview.toast.exportSuccessMissing":
-    "Exported encrypted backup to {path} ({total} hosts, {keySummary}, {missing} host key(s) missing — see warning above).",
+    "Exported encrypted backup to {path} ({total} hosts, {keySummary}, {missing} host credential(s) missing — see warning above).",
   "overview.toast.exportSuccess":
     "Exported encrypted backup to {path} ({total} hosts, {keySummary}, Argon2id + AES-256-GCM). Keep your backup key safe!",
 
@@ -306,7 +306,7 @@ export const en: Record<TranslationKey, string> = {
   "audit.badgeExitCode": "Exit {code}",
   "audit.badgeForceUnlocked": "High-Risk · Force Unlocked",
   "audit.exportMissing":
-    "Exported encrypted backup to {path} ({total} hosts, {keySummary}). ⚠️ Missing local private key files for: {labels}",
+    "Exported encrypted backup to {path} ({total} hosts, {keySummary}). ⚠️ Missing local private keys or SSH passwords for: {labels}",
   "audit.exportSuccess":
     "Exported encrypted backup to {path} ({total} hosts, {keySummary}, Argon2id + AES-256-GCM; excludes LLM API keys).",
 
@@ -355,7 +355,7 @@ export const en: Record<TranslationKey, string> = {
   "settings.sshKeysDirLabel": "Managed SSH Keys Directory (Ed25519)",
   "settings.btnOpenKeysDir": "Open Keys Folder",
   "settings.privacyRedline":
-    "Privacy & Security Redline: Core SSH login info in SQLite (IP, port, username, auth type, key path, host fingerprint) is always stored as ciphertext; .vpsbak exports use Argon2id + AES-256-GCM and bundle managed SSH keys (excluding SSH passwords & LLM API keys); all LLM outbound payloads pass runtime DLP checks.",
+    "Privacy & Security Redline: Core SSH login info in SQLite (IP, port, username, auth type, key path, host fingerprint) is always stored as ciphertext; .vpsbak exports use Argon2id + AES-256-GCM and bundle managed SSH keys and SSH login passwords (excluding LLM API keys); all LLM outbound payloads pass runtime DLP checks.",
   "settings.changePwTitle": "Change Local Master Password",
   "settings.changePwDesc":
     "Re-wraps the 256-bit random DEK envelope with a new master password — no need to re-import servers.",
@@ -379,7 +379,7 @@ export const en: Record<TranslationKey, string> = {
   "serverModal.descMissingKey":
     "Local private key not found. Pick the key file below or re-import a .vpsbak backup containing keys.",
   "serverModal.descMissingPw":
-    "Backups do not contain SSH passwords. Enter it below to encrypt locally and probe.",
+    "Local SSH password is missing (e.g. from CSV/JSON or an older backup). Enter it below to encrypt locally and probe.",
   "serverModal.descEdit":
     "Update connection settings, credentials, or memo fields (leave password blank to keep).",
   "serverModal.descAdd":

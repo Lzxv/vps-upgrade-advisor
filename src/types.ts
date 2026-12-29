@@ -164,6 +164,7 @@ export interface ExportBackupResult {
   bundled_keys: number;
   bundled_passwords?: number;
   missing_key_labels: string[];
+  missing_password_labels?: string[];
 }
 
 export interface PickedImportFile {
